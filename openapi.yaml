@@ -1,0 +1,221 @@
+openapi: 3.2.0
+info:
+  version: v1
+  title: Debmanager API REF (WIP)
+paths:
+  /kubernetes/:
+    get:
+      tags:
+      - kubernetes
+      responses:
+        "200":
+          description: "success"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/kubernetesImages"
+  /kubernetes/update:
+    post:
+      tags:
+      - kubernetes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/kubernetesImageUpdate"
+  /images/:
+    get:
+      tags:
+      - images
+      responses:
+        "200":
+          description: "success"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/imageList"
+  /images/{image}:
+    parameters:
+    - in: path
+      name: image
+      schema:
+        type: string
+      required: true
+    delete:
+      tags:
+      - images
+    get:
+      tags:
+      - images
+      responses:
+        "200":
+          description: "image found"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/singleImage"
+        "404":
+          description: "no such image"
+  /images/{image}/update:
+    parameters:
+    - in: path
+      name: image
+      schema:
+        type: string
+      required: true
+    post:
+      tags:
+      - images
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/imageUpdate"
+
+  /hosts/{host}:
+    parameters:
+    - in: path
+      name: host
+      schema:
+        type: string
+      required: true
+    delete:
+      tags:
+        - hosts
+
+  /hosts/{host}/update:
+    parameters:
+    - in: path
+      name: host
+      schema:
+        type: string
+      required: true
+    post:
+      tags:
+        - hosts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/hostUpdate"
+components:
+  schemas:
+    singleImage:
+      type: object
+      properties:
+        name:
+          type: string
+        os:
+          type: string
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+    imageList:
+      type: object
+      properties:
+        images:
+          type: array
+          items:
+            "$ref": "#/components/schemas/singleImage"
+    kubernetesImages:
+      type: object
+      properties:
+        k8s_images:
+          type: array
+          items:
+            type: object
+            properties:
+              cluster:
+                type: string
+              namespace:
+                type: string
+              image:
+                type: string
+              containers:
+                type: integer
+                minimum: 1
+
+    kubernetesImageUpdate:
+      type: object
+      properties:
+        cluster:
+          type: string
+        images:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: integer
+              minimum: 1
+    packageList:
+      type: object
+      properties:
+        api_version:
+          type: string
+          enum:
+          - v1
+        installed:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              source:
+                type: string
+              version:
+                type: string
+        upgradeable:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              source:
+                type: string
+              version_from:
+                type: string
+              version_to:
+                type: string
+        uninstalled:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+        update_type:
+          type: string
+          enum:
+          - full
+        os:
+          type: string
+    imageUpdate:
+      allOf:
+      - $ref: '#/components/schemas/packageList'
+      - type: object
+        properties:
+          image_name:
+            type: string
+          update_type:
+            type: string
+            enum:
+            - image
+    hostUpdate:
+      allOf:
+      - $ref: '#/components/schemas/packageList'
+      - type: object
+        properties:
+          hostname:
+            type: string
+          running_kernel:
+            type: object
+            properties:
+              release:
+                type: string
+              version:
+                type: string

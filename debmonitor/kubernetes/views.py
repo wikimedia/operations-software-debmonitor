@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST, require_safe
 from kubernetes.models import KubernetesImage
 
 from debmonitor.decorators import verify_clients
-from debmonitor.middleware import TEXT_PLAIN
+from debmonitor.middleware import TEXT_PLAIN, APPLICATION_JSON
 from images.models import Image
 
 
@@ -21,6 +21,9 @@ logger = logging.getLogger(__name__)
 def index(request):
     """Kubernetes deployed images list page."""
     images = KubernetesImage.objects.all()
+
+    if request.META.get('HTTP_ACCEPT', '') == APPLICATION_JSON:
+        return http.JsonResponse({'k8s_images': [k_i.to_dict() for k_i in images]})
 
     table_headers = [
         {'title': 'Cluster'},

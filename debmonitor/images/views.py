@@ -29,6 +29,9 @@ def index(request):
     """Container image list page."""
     images = Image.objects.all()
 
+    if request.META.get('HTTP_ACCEPT', '') == APPLICATION_JSON:
+        return http.JsonResponse({'images': [image.to_dict() for image in images]})
+
     # Get all the additional annotations separately for query optimization purposes
     image_annotations = defaultdict(lambda: defaultdict(int))
     packages_count = Image.objects.select_related(None).values('id').annotate(

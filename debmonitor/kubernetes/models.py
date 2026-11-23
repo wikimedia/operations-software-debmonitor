@@ -1,5 +1,6 @@
 from django.db import models
 
+from debmonitor import SelectManager
 from images.models import Image
 
 
@@ -18,6 +19,8 @@ class KubernetesImage(models.Model):
     created = models.DateTimeField(auto_now_add=True, help_text='Datetime of the creation of this object.')
     modified = models.DateTimeField(auto_now=True, help_text='Datetime of the last modification of this object.')
 
+    objects = SelectManager(_select_related=['image'])
+
     class Meta:
         """Additional metadata."""
 
@@ -29,3 +32,12 @@ class KubernetesImage(models.Model):
     def __str__(self):
         """Model representation."""
         return f'{self.cluster} - {self.namespace} - {self.image.name}'
+
+    def to_dict(self):
+        """Simple dict representation for JSON"""
+        return {
+            'cluster': self.cluster,
+            'namespace': self.namespace,
+            'image': self.image.name,
+            'containers': self.containers,
+        }
